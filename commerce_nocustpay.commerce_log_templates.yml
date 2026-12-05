@@ -1,0 +1,4 @@
+nocustpay_note:
+  category: commerce_payment
+  label: 'NoCustPay note'
+  template: '<p>{{ message }}</p>'

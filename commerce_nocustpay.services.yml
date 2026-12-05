@@ -1,0 +1,13 @@
+services:
+  logger.channel.commerce_nocustpay:
+    parent: logger.channel_base
+    arguments: ['commerce_nocustpay']
+
+  commerce_nocustpay.order_confirmer:
+    class: Drupal\commerce_nocustpay\OrderConfirmer
+    arguments: ['@entity_type.manager', '@logger.channel.commerce_nocustpay']
+
+  commerce_nocustpay.unsupported_currency_filter:
+    class: Drupal\commerce_nocustpay\EventSubscriber\UnsupportedCurrencyFilter
+    tags:
+      - { name: event_subscriber }

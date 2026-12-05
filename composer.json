@@ -1,0 +1,14 @@
+{
+    "name": "nocustpay/commerce_nocustpay",
+    "description": "Accept crypto payments in Drupal Commerce through NoCustPay.",
+    "type": "drupal-module",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.3",
+        "nocustpay/nocustpay-php": "^1.0"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    }
+}

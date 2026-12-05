@@ -107,22 +107,6 @@ jobs:
             echo "ZIP_PATH=${out}/plugins/${SLUG}/${VERSION}/${ZIP_NAME}"
           } >> "${GITHUB_ENV}"
 
-      - name: Update the manifest
-        run: |
-          set -euo pipefail
-          current="${RUNNER_TEMP}/manifest-current.json"
-          if aws s3api head-object --bucket "${S3_BUCKET}" --key plugins/manifest.json --endpoint-url "${S3_ENDPOINT}" >/dev/null 2>&1; then
-            aws s3 cp "s3://${S3_BUCKET}/plugins/manifest.json" "${current}" --endpoint-url "${S3_ENDPOINT}"
-          else
-            echo '{"plugins": []}' > "${current}"
-          fi
-
-          jq --arg base "${CDN_BASE_URL}" --arg slug "${SLUG}" --arg version "${VERSION}" \
-            --arg url "${CDN_BASE_URL}/plugins/${SLUG}/${VERSION}/${ZIP_NAME}" \
-            --arg latest "${CDN_BASE_URL}/plugins/${SLUG}/latest/${LATEST_NAME}" \
-            '{base_url: $base, plugins: ((.plugins | map(select(.slug != $slug))) + [{slug: $slug, version: $version, url: $url, latest_url: $latest}] | sort_by(.slug))}' \
-            "${current}" > "${CDN_TREE}/plugins/manifest.json"
-          jq -c --arg slug "${SLUG}" '.plugins[] | select(.slug == $slug)' "${CDN_TREE}/plugins/manifest.json"
       - name: Upload to the CDN
         run: |
           set -euo pipefail
@@ -143,7 +127,7 @@ jobs:
 
           while IFS= read -r file; do
             run s3 cp "${file}" "s3://${S3_BUCKET}/${file#./}" --cache-control 'public, max-age=300'
-          done < <(find "./plugins/${SLUG}" ./plugins/manifest.json -type f -not -path "./plugins/${SLUG}/${VERSION}/*" | sort)
+          done < <(find "./plugins/${SLUG}" -type f -not -path "./plugins/${SLUG}/${VERSION}/*" | sort)
 
       - name: Create the GitHub release
         if: github.ref_type == 'tag'
